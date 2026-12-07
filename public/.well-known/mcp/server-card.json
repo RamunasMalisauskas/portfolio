@@ -1,0 +1,71 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "name": "malimunas",
+  "version": "1.0.0",
+  "protocolVersion": "2025-06-18",
+  "description": "Read-only portfolio tools for Ramūnas Mališauskas: contact details, selected work, and page summaries.",
+  "endpoint": "https://malimunas.com/mcp/",
+  "serverInfo": {
+    "name": "malimunas",
+    "title": "Ramūnas Mališauskas",
+    "version": "1.0.0"
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://malimunas.com/mcp/"
+  },
+  "remote": {
+    "type": "streamable-http",
+    "url": "https://malimunas.com/mcp/"
+  },
+  "capabilities": {
+    "tools": {
+      "listChanged": false
+    }
+  },
+  "authentication": {
+    "required": false,
+    "schemes": []
+  },
+  "tools": [
+    {
+      "name": "get_contact",
+      "description": "Return the public email address and profile links.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "list_work",
+      "description": "List selected portfolio projects.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "get_page",
+      "description": "Summarise one public page on this site.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "string",
+            "enum": [
+              "home",
+              "about",
+              "contact",
+              "terms"
+            ],
+            "description": "Which page to summarise."
+          }
+        },
+        "required": [
+          "page"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

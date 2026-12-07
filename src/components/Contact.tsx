@@ -3,12 +3,7 @@ import ArrowUpRight from "./ArrowUpRight";
 
 function Contact() {
   const contactLinks = [
-    site.email
-      ? {
-          label: "Email",
-          href: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(site.email)}`,
-        }
-      : null,
+    site.email ? { label: "Email", href: `mailto:${site.email}` } : null,
     site.githubUrl ? { label: "GitHub", href: site.githubUrl } : null,
     site.linkedinUrl ? { label: "LinkedIn", href: site.linkedinUrl } : null,
   ].filter((link): link is { label: string; href: string } => link !== null);
@@ -36,7 +31,12 @@ function Contact() {
           <ul className="contact-links">
             {contactLinks.map((link) => (
               <li key={link.label}>
-                <a href={link.href} target="_blank" rel="noreferrer">
+                <a
+                  href={link.href}
+                  {...(link.href.startsWith("mailto:")
+                    ? {}
+                    : { target: "_blank", rel: "me noreferrer" })}
+                >
                   {link.label}
                   <ArrowUpRight />
                 </a>
@@ -49,6 +49,11 @@ function Contact() {
         <p className="eyebrow hero__eyebrow">
           <span className="status-dot" /> Made with care in Lithuania
         </p>
+        <nav className="footer-nav" aria-label="Site pages">
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+          <a href="/terms/">Terms</a>
+        </nav>
 
         <a
           className="back-top"

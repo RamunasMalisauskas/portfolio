@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && node scripts/agent-files.mjs && vite build",
+    "agent-files": "node scripts/agent-files.mjs",
     "typecheck": "tsc -b --pretty false",
     "preview": "vite preview"
   },

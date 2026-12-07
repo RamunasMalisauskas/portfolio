@@ -1,0 +1,125 @@
+{
+  "name": "Ramūnas Mališauskas",
+  "url": "https://malimunas.com/",
+  "email": "ramunas.malisauskas@gmail.com",
+  "mailto": "mailto:ramunas.malisauskas@gmail.com",
+  "location": "Lithuania",
+  "languages": [
+    "English",
+    "Lithuanian"
+  ],
+  "jobTitle": "Frontend developer and designer",
+  "summary": "Ramūnas Mališauskas is a frontend developer and designer in Lithuania. He designs and builds clear, considered interfaces with React, TypeScript, and attention to the small decisions that make a product feel thoughtful.",
+  "sameAs": [
+    "https://github.com/ramunasmalisauskas",
+    "https://www.linkedin.com/in/ramunasmali/"
+  ],
+  "tools": [
+    "React",
+    "React Native",
+    "TypeScript",
+    "Tailwind CSS",
+    "Figma",
+    "Adobe Suite",
+    "Git"
+  ],
+  "traits": [
+    "Attention to detail",
+    "Responsive UI",
+    "UX/UI Design",
+    "User Journey"
+  ],
+  "pages": {
+    "home": {
+      "url": "https://malimunas.com/",
+      "title": "Ramūnas Mališauskas — Frontend Developer",
+      "description": "Ramūnas Mališauskas — frontend developer in Lithuania building considered interfaces with React and TypeScript.",
+      "summary": "Portfolio homepage with selected work, a short biography, and ways to get in touch."
+    },
+    "about": {
+      "url": "https://malimunas.com/about/",
+      "title": "About — Ramūnas Mališauskas",
+      "description": "About Ramūnas Mališauskas, a frontend developer in Lithuania working in English and Lithuanian.",
+      "summary": "Biography, languages, and the tools and traits behind the work."
+    },
+    "contact": {
+      "url": "https://malimunas.com/contact/",
+      "title": "Contact — Ramūnas Mališauskas",
+      "description": "Contact Ramūnas Mališauskas by email, GitHub, or LinkedIn.",
+      "summary": "Email, GitHub, and LinkedIn for project enquiries."
+    },
+    "terms": {
+      "url": "https://malimunas.com/terms/",
+      "title": "Terms — Ramūnas Mališauskas",
+      "description": "Terms of use for the Ramūnas Mališauskas portfolio at malimunas.com.",
+      "summary": "Legal terms for using this portfolio, including how its content may be reused."
+    }
+  },
+  "projects": [
+    {
+      "title": "Mindletic App",
+      "kind": "Mobile app",
+      "description": "Created and implemented design system for mobile app that allows users to track their mental health and well-being.",
+      "stack": [
+        "React Native",
+        "Typescript",
+        "Tailwind CSS",
+        "Design System"
+      ],
+      "liveUrl": "https://play.google.com/store/apps/details?id=com.digitalaz.actoncrisis&hl=en",
+      "sourceUrl": ""
+    },
+    {
+      "title": "malikeli.com",
+      "kind": "Portfolio Website",
+      "description": "Created a portfolio website for a freelance textile designer using React and Cursor AI with ability to manage content using CRUD operations.",
+      "stack": [
+        "Web Design",
+        "React",
+        "Cursor AI",
+        "CRUD"
+      ],
+      "liveUrl": "https://malikeli.com",
+      "sourceUrl": "https://github.com/RamunasMalisauskas/mali.keli"
+    },
+    {
+      "title": "Mindletic Dashboard",
+      "kind": "Website dashboard",
+      "description": "Updated and improved the design and functionality of the dashboard to enhance the user experience and improve the overall performance of the app.",
+      "stack": [
+        "React",
+        "JavaScript",
+        "Tailwind CSS",
+        "Data Visualization"
+      ],
+      "liveUrl": "https://partners.mindletic.com/dashboard",
+      "sourceUrl": ""
+    },
+    {
+      "title": "sveikostuburomokykla.lt",
+      "kind": "Business Website",
+      "description": "New branding was added to the website focusing on user journey and improving the overall user experience.",
+      "stack": [
+        "Web Design",
+        "User Experience",
+        "Responsive UI",
+        "Branding"
+      ],
+      "liveUrl": "https://sveikostuburomokykla.lt",
+      "sourceUrl": ""
+    },
+    {
+      "title": "Board Game Library",
+      "kind": "Library Management Website",
+      "description": "Vibe coded full stack website for managing board game library using Google Sheets API.",
+      "stack": [
+        "React",
+        "CRUD",
+        "Full-Stack",
+        "Google Sheets API"
+      ],
+      "liveUrl": "",
+      "sourceUrl": "https://github.com/RamunasMalisauskas/Rgame-database"
+    }
+  ]
+}

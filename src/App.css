@@ -1089,7 +1089,28 @@ a:hover {
   min-height: 76px;
   align-items: center;
   justify-content: space-between;
+  gap: 16px 28px;
+  flex-wrap: wrap;
   border-top: 1px solid var(--line);
+}
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.footer-nav a {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.footer-nav a:hover {
+  color: var(--ink);
 }
 .site-footer p {
   margin: 0;
@@ -1160,6 +1181,11 @@ a:hover {
 @media (max-width: 680px) {
   .wrap {
     width: calc(100% - 40px);
+  }
+  .site-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    padding-block: 18px;
   }
   .site-header .wordmark,
   .theme-toggle {

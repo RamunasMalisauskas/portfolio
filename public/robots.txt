@@ -1,0 +1,11 @@
+# As a condition of accessing this website, you agree to abide by the following content signals:
+# search: building a search index and providing search results.
+# ai-input: using content as input to an AI model, such as answering a question about this site.
+# ai-train: training or fine-tuning AI models.
+# A signal of yes allows that use. A signal of no does not.
+
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+Sitemap: https://malimunas.com/sitemap.xml

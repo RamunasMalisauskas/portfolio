@@ -1,0 +1,25 @@
+# Ramūnas Mališauskas
+
+> Ramūnas Mališauskas is a frontend developer and designer in Lithuania. He designs and builds clear, considered interfaces with React, TypeScript, and attention to the small decisions that make a product feel thoughtful.
+
+This site is a personal portfolio. Search indexing is welcome. Using the pages to answer questions about Ramūnas is welcome. Training or fine-tuning AI models on the content is not.
+
+## Pages
+
+- [Home](https://malimunas.com/): Portfolio homepage with selected work, a short biography, and ways to get in touch.
+- [About](https://malimunas.com/about/): Biography, languages, and the tools and traits behind the work.
+- [Contact](https://malimunas.com/contact/): Email, GitHub, and LinkedIn for project enquiries.
+- [Terms](https://malimunas.com/terms/): Legal terms for using this portfolio, including how its content may be reused.
+- [Markdown home](https://malimunas.com/index.md): The homepage as Markdown.
+- [Facts](https://malimunas.com/agent/facts.json): Contact details, pages, and selected work as JSON.
+
+## Contact
+
+- Email: ramunas.malisauskas@gmail.com
+- GitHub: https://github.com/ramunasmalisauskas
+- LinkedIn: https://www.linkedin.com/in/ramunasmali/
+
+## Agent tools
+
+- [MCP server card](https://malimunas.com/.well-known/mcp/server-card.json)
+- [MCP endpoint](https://malimunas.com/mcp/): read-only tools `get_contact`, `list_work`, and `get_page`.

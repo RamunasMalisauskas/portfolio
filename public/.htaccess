@@ -1,0 +1,29 @@
+DirectoryIndex index.php index.html
+Options -Indexes
+
+<IfModule mod_mime.c>
+  AddType application/xml .xml
+  AddType text/markdown .md
+  AddType application/json .json
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^$ index.md [L,T=text/markdown]
+
+  RewriteCond %{HTTP_ACCEPT} text/markdown [NC]
+  RewriteRule ^index\.html$ index.md [L,T=text/markdown]
+</IfModule>
+
+<IfModule mod_headers.c>
+  SetEnvIf Request_URI "^/$" agent_home
+  SetEnvIf Request_URI "^/index\.html$" agent_home
+  Header always set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\"" env=agent_home
+  Header always merge Vary Accept env=agent_home
+</IfModule>
+
+<Files "index.md">
+  ForceType text/markdown
+</Files>
