@@ -14,12 +14,20 @@ type Project = {
   visual: string;
   mobile?: boolean;
   images: string[];
+  keyFacts?: string[] | string;
+  whatsBeenDone?: string[] | string;
 };
 
 const projects: Project[] = projectData;
 
 function imageSrc(file: string) {
   return `${import.meta.env.BASE_URL}${file}`;
+}
+
+function textList(value: string[] | string | undefined) {
+  if (!value) return [];
+  const items = Array.isArray(value) ? value : [value];
+  return items.map((item) => item.trim()).filter(Boolean);
 }
 
 function carouselId(title: string) {
@@ -121,105 +129,312 @@ function ProjectArtwork({
   );
 }
 
-function ProjectCarousel({
+type Frame = { left: number; top: number; width: number; height: number };
+
+type Origin = Frame & { radius: number; ratio: number };
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function fitFrame(ratio: number): Frame {
+  const padX = Math.min(88, Math.max(68, window.innerWidth * 0.08));
+  const padTop = 96;
+  const padBottom = 40;
+  const maxW = Math.max(window.innerWidth - padX * 2, 1);
+  const maxH = Math.max(window.innerHeight - padTop - padBottom, 1);
+  const safeRatio = ratio > 0 ? ratio : 1;
+  let width = maxW;
+  let height = width / safeRatio;
+  if (height > maxH) {
+    height = maxH;
+    width = height * safeRatio;
+  }
+  return {
+    left: (window.innerWidth - width) / 2,
+    top: padTop + (maxH - height) / 2,
+    width,
+    height,
+  };
+}
+
+function readOrigin(source: HTMLElement | null): Origin | null {
+  if (!source) return null;
+  const button = source.classList.contains("project-cover")
+    ? source
+    : (source
+        .closest("article")
+        ?.querySelector<HTMLElement>(".project-cover") ?? null);
+  if (!button) return null;
+  const rect = button.getBoundingClientRect();
+  if (rect.width < 2 || rect.height < 2) return null;
+  const radius =
+    Number.parseFloat(getComputedStyle(button).borderTopLeftRadius) || 0;
+  const img = button.querySelector("img");
+  const ratio =
+    img && img.naturalWidth > 0
+      ? img.naturalWidth / img.naturalHeight
+      : rect.width / rect.height;
+  return {
+    left: rect.left,
+    top: rect.top,
+    width: rect.width,
+    height: rect.height,
+    radius,
+    ratio,
+  };
+}
+
+function Chevron({ direction }: { direction: "left" | "right" }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22">
+      <path
+        d={
+          direction === "left"
+            ? "M14.5 5.5 8 12l6.5 6.5"
+            : "M9.5 5.5 16 12l-6.5 6.5"
+        }
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ProjectLightbox({
   id,
   images,
-  title,
   startIndex,
+  origin,
   onClose,
 }: {
   id: string;
   images: string[];
-  title: string;
   startIndex: number;
+  origin: Origin | null;
   onClose: () => void;
 }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const [index, setIndex] = useState(startIndex);
   const count = images.length;
+  const reduce = prefersReducedMotion();
+  const ratioRef = useRef(origin?.ratio ?? 3 / 2);
+  const phaseRef = useRef<"from" | "open" | "closing">(reduce ? "open" : "from");
+  const indexRef = useRef(startIndex);
+  const onCloseRef = useRef(onClose);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(
+    document.activeElement instanceof HTMLElement ? document.activeElement : null,
+  );
+  const [index, setIndex] = useState(startIndex);
+  const [leaving, setLeaving] = useState<number | null>(null);
+  const [arriving, setArriving] = useState(false);
+  const [phase, setPhase] = useState(phaseRef.current);
+  const [frame, setFrame] = useState<Frame>(() =>
+    origin && !reduce
+      ? {
+          left: origin.left,
+          top: origin.top,
+          width: origin.width,
+          height: origin.height,
+        }
+      : fitFrame(ratioRef.current),
+  );
+
+  onCloseRef.current = onClose;
+  phaseRef.current = phase;
+  indexRef.current = index;
+
+  function requestClose() {
+    if (phaseRef.current === "closing") return;
+    if (reduce || !origin) {
+      if (!origin && !reduce) {
+        setPhase("closing");
+        window.setTimeout(() => onCloseRef.current(), 900);
+        return;
+      }
+      onCloseRef.current();
+      return;
+    }
+    setPhase("closing");
+    setFrame({
+      left: origin.left,
+      top: origin.top,
+      width: origin.width,
+      height: origin.height,
+    });
+  }
+
+  function step(delta: number) {
+    if (count < 2 || phaseRef.current !== "open") return;
+    const current = indexRef.current;
+    const next = (current + delta + count) % count;
+    setLeaving(current);
+    setArriving(true);
+    setIndex(next);
+  }
 
   useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || dialog.open) return;
-
-    dialog.showModal();
-
+    if (reduce) return;
+    let inner = 0;
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(() => {
+        setFrame(fitFrame(ratioRef.current));
+        setPhase("open");
+      });
+    });
     return () => {
-      if (dialog.open) dialog.close();
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [reduce]);
+
+  useEffect(() => {
+    if (phase !== "closing" || !origin) return;
+    const timer = window.setTimeout(() => onCloseRef.current(), 1500);
+    return () => window.clearTimeout(timer);
+  }, [phase, origin]);
+
+  useEffect(() => {
+    if (phase !== "open") return;
+    function onResize() {
+      setFrame(fitFrame(ratioRef.current));
+    }
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [phase]);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const previousHtml = html.style.overflow;
+    const previousBody = document.body.style.overflow;
+    html.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+    closeRef.current?.focus({ preventScroll: true });
+    return () => {
+      html.style.overflow = previousHtml;
+      document.body.style.overflow = previousBody;
+      openerRef.current?.focus({ preventScroll: true });
     };
   }, []);
 
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
-      if (event.key === "ArrowRight") {
-        setIndex((current) => (current + 1) % count);
-      } else if (event.key === "ArrowLeft") {
-        setIndex((current) => (current - 1 + count) % count);
+      if (event.key === "Escape") {
+        event.preventDefault();
+        requestClose();
+        return;
       }
+      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      event.preventDefault();
+      if (event.repeat) return;
+      step(event.key === "ArrowRight" ? 1 : -1);
     }
-
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [count]);
+  }, []);
+
+  const radius = phase === "open" ? 6 : (origin?.radius ?? 6);
 
   return createPortal(
-    <dialog
-      ref={dialogRef}
+    <div
       id={id}
-      className="project-modal"
-      aria-label={`${title} gallery`}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
+      className={[
+        "lightbox",
+        origin ? "" : "lightbox--center",
+        phase === "open" ? "is-open" : "",
+        phase === "closing" ? "is-closing" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Gallery"
     >
+      <button
+        type="button"
+        className="lightbox__veil"
+        aria-label="Close"
+        onClick={requestClose}
+      />
       <div
-        className="project-modal__panel"
-        onClick={(event) => event.stopPropagation()}
+        className="lightbox__frame"
+        style={{
+          left: frame.left,
+          top: frame.top,
+          width: frame.width,
+          height: frame.height,
+          borderRadius: radius,
+        }}
+        onTransitionEnd={(event) => {
+          if (phaseRef.current !== "closing") return;
+          if (event.target !== event.currentTarget) return;
+          if (event.propertyName !== "width" && event.propertyName !== "left") {
+            return;
+          }
+          onCloseRef.current();
+        }}
       >
-        <div className="project-modal__header">
-          <p>{title}</p>
-          <button type="button" onClick={onClose}>
-            X
-          </button>
-        </div>
-        <div
-          className="project-carousel"
-          role="region"
-          aria-roledescription="carousel"
-          aria-label={`${title} images`}
-        >
+        {leaving !== null && (
           <img
-            src={imageSrc(images[index])}
-            alt={`${title}, image ${index + 1} of ${count}`}
+            className="lightbox__photo is-leaving"
+            src={imageSrc(images[leaving])}
+            alt=""
+            onAnimationEnd={() => setLeaving(null)}
           />
-          <div className="project-carousel__bar">
-            <button
-              type="button"
-              onClick={() =>
-                setIndex((current) => (current - 1 + count) % count)
-              }
-              disabled={count < 2}
-            >
-              Previous
-            </button>
-            <span>
-              {index + 1} / {count}
-            </span>
-            <button
-              type="button"
-              onClick={() => setIndex((current) => (current + 1) % count)}
-              disabled={count < 2}
-            >
-              Next
-            </button>
-          </div>
-        </div>
+        )}
+        <img
+          key={images[index]}
+          className={arriving ? "lightbox__photo is-arriving" : "lightbox__photo"}
+          src={imageSrc(images[index])}
+          alt=""
+          onLoad={(event) => {
+            const img = event.currentTarget;
+            if (!img.naturalWidth) return;
+            ratioRef.current = img.naturalWidth / img.naturalHeight;
+            if (phaseRef.current === "open") setFrame(fitFrame(ratioRef.current));
+          }}
+        />
       </div>
-    </dialog>,
+      <button
+        ref={closeRef}
+        type="button"
+        className="lightbox__control lightbox__close"
+        aria-label="Close"
+        onClick={requestClose}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16">
+          <path
+            d="M6 6l12 12M18 6 6 18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.35"
+            strokeLinecap="round"
+          />
+        </svg>
+      </button>
+      {count > 1 && (
+        <>
+          <button
+            type="button"
+            className="lightbox__control lightbox__nav lightbox__nav--prev"
+            aria-label="Previous image"
+            onClick={() => step(-1)}
+          >
+            <Chevron direction="left" />
+          </button>
+          <button
+            type="button"
+            className="lightbox__control lightbox__nav lightbox__nav--next"
+            aria-label="Next image"
+            onClick={() => step(1)}
+          >
+            <Chevron direction="right" />
+          </button>
+        </>
+      )}
+    </div>,
     document.body,
   );
 }
@@ -228,7 +443,9 @@ function Work() {
   const [openGallery, setOpenGallery] = useState<{
     title: string;
     index: number;
+    origin: Origin | null;
   } | null>(null);
+  const [openDetails, setOpenDetails] = useState<Record<string, boolean>>({});
   const openProject =
     projects.find((project) => project.title === openGallery?.title) ?? null;
   const openImages = openProject?.images ?? [];
@@ -254,6 +471,11 @@ function Work() {
       <div className="project-grid">
         {projects.map((project, index) => {
           const images = project.images;
+          const keyFacts = textList(project.keyFacts);
+          const whatsBeenDone = textList(project.whatsBeenDone);
+          const hasDetails = keyFacts.length > 0 || whatsBeenDone.length > 0;
+          const detailsOpen = Boolean(openDetails[project.title]);
+          const detailsId = `${carouselId(project.title)}-details`;
           const isOpen = openGallery?.title === project.title;
           const previewImages = project.mobile
             ? images.slice(0, 3)
@@ -274,13 +496,12 @@ function Work() {
                       aria-haspopup="dialog"
                       aria-expanded={isOpen && openGallery?.index === shotIndex}
                       aria-controls={carouselId(project.title)}
-                      onClick={() =>
-                        setOpenGallery((current) =>
-                          current?.title === project.title &&
-                          current.index === shotIndex
-                            ? null
-                            : { title: project.title, index: shotIndex },
-                        )
+                      onClick={(event) =>
+                        setOpenGallery({
+                          title: project.title,
+                          index: shotIndex,
+                          origin: readOrigin(event.currentTarget),
+                        })
                       }
                     >
                       <img
@@ -309,15 +530,15 @@ function Work() {
 
                 <div className="project__links">
                   <a
-                    onClick={() =>
-                      setOpenGallery((current) =>
-                        current?.title === project.title && current.index === 0
-                          ? null
-                          : { title: project.title, index: 0 },
-                      )
-                    }
-                    target="_blank"
-                    rel="noreferrer"
+                    href="#work"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      setOpenGallery({
+                        title: project.title,
+                        index: 0,
+                        origin: readOrigin(event.currentTarget),
+                      });
+                    }}
                   >
                     Preview <ArrowUpRight />
                   </a>
@@ -336,18 +557,60 @@ function Work() {
                     </a>
                   )}
                 </div>
+                {hasDetails && (
+                  <>
+                    <button
+                      type="button"
+                      className="project__more"
+                      aria-expanded={detailsOpen}
+                      aria-controls={detailsId}
+                      onClick={() =>
+                        setOpenDetails((current) => ({
+                          ...current,
+                          [project.title]: !current[project.title],
+                        }))
+                      }
+                    >
+                      {detailsOpen ? "Hide details" : "More details"}
+                    </button>
+                    {detailsOpen && (
+                      <div className="project__details" id={detailsId}>
+                        {keyFacts.length > 0 && (
+                          <section>
+                            <h3>Key facts</h3>
+                            <ul>
+                              {keyFacts.map((fact, factIndex) => (
+                                <li key={`${factIndex}-${fact}`}>{fact}</li>
+                              ))}
+                            </ul>
+                          </section>
+                        )}
+                        {whatsBeenDone.length > 0 && (
+                          <section>
+                            <h3>What's been done</h3>
+                            <ul>
+                              {whatsBeenDone.map((item, itemIndex) => (
+                                <li key={`${itemIndex}-${item}`}>{item}</li>
+                              ))}
+                            </ul>
+                          </section>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             </article>
           );
         })}
       </div>
       {openProject && openImages.length > 0 && (
-        <ProjectCarousel
-          key={`${openProject.title}-${openGallery?.index ?? 0}`}
+        <ProjectLightbox
+          key={openProject.title}
           id={carouselId(openProject.title)}
           images={openImages}
-          title={openProject.title}
           startIndex={openGallery?.index ?? 0}
+          origin={openGallery?.origin ?? null}
           onClose={() => setOpenGallery(null)}
         />
       )}

@@ -1,5 +1,21 @@
+import type { MouseEvent } from "react";
 import site from "../data/site.json";
 import ArrowUpRight from "./ArrowUpRight";
+
+function scrollToSection(event: MouseEvent<HTMLAnchorElement>, id: string) {
+  const target = document.getElementById(id);
+  if (!target) return;
+
+  event.preventDefault();
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({
+    behavior: reduce ? "auto" : "smooth",
+    block: "start",
+  });
+  if (window.location.hash !== `#${id}`) {
+    history.pushState(null, "", `#${id}`);
+  }
+}
 
 function Contact() {
   const contactLinks = [
@@ -50,9 +66,16 @@ function Contact() {
           <span className="status-dot" /> Made with care in Lithuania
         </p>
         <nav className="footer-nav" aria-label="Site pages">
-          <a href="#about/">About</a>
-          <a href="#contact/">Contact</a>
-          <a href="#terms/">Terms</a>
+          <a href="#about" onClick={(event) => scrollToSection(event, "about")}>
+            About
+          </a>
+          <a
+            href="#contact"
+            onClick={(event) => scrollToSection(event, "contact")}
+          >
+            Contact
+          </a>
+          <a href="/terms/">Terms</a>
         </nav>
 
         <a

@@ -12,6 +12,8 @@ type Project = {
   visual: string;
   mobile?: boolean;
   images: string[];
+  keyFacts?: string[] | string;
+  whatsBeenDone?: string[] | string;
 };
 
 type DraftImage = {
@@ -32,6 +34,8 @@ type Draft = {
   visual: string;
   mobile: boolean;
   images: DraftImage[];
+  keyFacts: string;
+  whatsBeenDone: string;
 };
 
 function sessionToken() {
@@ -60,6 +64,18 @@ function imageSrc(file: string) {
   return `${import.meta.env.BASE_URL}${file}`;
 }
 
+function lines(value: string[] | string | undefined) {
+  if (!value) return "";
+  return (Array.isArray(value) ? value : [value]).join("\n");
+}
+
+function listFromLines(value: string) {
+  return value
+    .split("\n")
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
 function emptyDraft(): Draft {
   return {
     title: "",
@@ -72,6 +88,8 @@ function emptyDraft(): Draft {
     visual: "shop",
     mobile: false,
     images: [],
+    keyFacts: "",
+    whatsBeenDone: "",
   };
 }
 
@@ -86,6 +104,8 @@ function draftFromProject(project: Project): Draft {
     placeholder: project.placeholder,
     visual: project.visual,
     mobile: Boolean(project.mobile),
+    keyFacts: lines(project.keyFacts),
+    whatsBeenDone: lines(project.whatsBeenDone),
     images: project.images.map((name) => ({
       id: crypto.randomUUID(),
       name,
@@ -109,6 +129,8 @@ function toProject(draft: Draft, images: string[]): Project {
     visual: draft.visual,
     mobile: draft.mobile,
     images,
+    keyFacts: listFromLines(draft.keyFacts),
+    whatsBeenDone: listFromLines(draft.whatsBeenDone),
   };
   return project;
 }
@@ -487,6 +509,28 @@ function Uploads() {
                   updateDraft({ description: event.target.value })
                 }
                 rows={4}
+              />
+            </label>
+            <label>
+              Key facts
+              <textarea
+                value={draft.keyFacts}
+                onChange={(event) =>
+                  updateDraft({ keyFacts: event.target.value })
+                }
+                rows={4}
+                placeholder="One fact per line"
+              />
+            </label>
+            <label>
+              What's been done
+              <textarea
+                value={draft.whatsBeenDone}
+                onChange={(event) =>
+                  updateDraft({ whatsBeenDone: event.target.value })
+                }
+                rows={4}
+                placeholder="One item per line"
               />
             </label>
             <label>

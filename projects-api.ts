@@ -20,6 +20,8 @@ type StoredProject = {
   visual: string;
   mobile?: boolean;
   images: string[];
+  keyFacts: string[];
+  whatsBeenDone: string[];
 };
 
 function projectsFile(root: string) {
@@ -73,6 +75,18 @@ function send(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json");
   res.end(JSON.stringify(body));
+}
+
+function textList(value: unknown) {
+  if (typeof value === "string") {
+    const text = value.trim();
+    return text ? [text] : [];
+  }
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 function isSafeImageName(name: string) {
@@ -155,6 +169,8 @@ function normalizeProject(value: unknown, directory: string): StoredProject {
     visual,
     mobile: project.mobile === true,
     images,
+    keyFacts: textList(project.keyFacts),
+    whatsBeenDone: textList(project.whatsBeenDone),
   };
 }
 
@@ -176,8 +192,16 @@ function stringifyProjects(projects: StoredProject[]) {
       `    "placeholder": ${project.placeholder}`,
       `    "visual": ${JSON.stringify(project.visual)}`,
       `    "mobile": ${project.mobile === true}`,
-      `    "images": ${images}`,
     ];
+    if (project.keyFacts.length > 0) {
+      fields.push(`    "keyFacts": ${JSON.stringify(project.keyFacts)}`);
+    }
+    if (project.whatsBeenDone.length > 0) {
+      fields.push(
+        `    "whatsBeenDone": ${JSON.stringify(project.whatsBeenDone)}`,
+      );
+    }
+    fields.push(`    "images": ${images}`);
     return `  {\n${fields.join(",\n")}\n  }`;
   });
   return `[\n${entries.join(",\n")}\n]\n`;
