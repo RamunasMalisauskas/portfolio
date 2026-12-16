@@ -920,15 +920,19 @@ a:hover {
 .project__facts,
 .project__done {
   margin: 0;
-  padding: 0;
+  background-color: var(--page);
+  border-radius: 12px;
   list-style: none;
+}
+.project__done {
+  padding: 12px 24px;
 }
 .project__facts {
   display: flex;
   justify-content: space-evenly;
   gap: 24px;
   text-align: right;
-  padding: clamp(32px, 3vw, 42px) 0;
+  padding: clamp(32px, 3vw, 42px);
 }
 .project__fact-label {
   margin: 0 0 6px;
@@ -960,7 +964,7 @@ a:hover {
   grid-template-columns: auto 1fr;
   gap: 14px;
   align-items: center;
-  min-height: 88px;
+  min-height: 62px;
 }
 .project__done li + li {
   margin-top: 8px;

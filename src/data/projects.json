@@ -9,8 +9,31 @@
     "placeholder": false,
     "visual": "shop",
     "mobile": true,
-    "keyFacts": [],
-    "whatsBeenDone": [],
+    "keyFacts": [
+      {
+        "label": "Features",
+        "prefix": "+",
+        "value": "5",
+        "text": "built from ground up"
+      },
+      {
+        "label": "Users",
+        "prefix": "+",
+        "value": "200",
+        "text": "added active users"
+      },
+      {
+        "label": "Value",
+        "value": "90",
+        "suffix": "+",
+        "text": "NPS score"
+      }
+    ],
+    "whatsBeenDone": [
+      "Built a fully fledged design system from the ground up, turning bare bones into a solid foundation",
+      "Boldly reimagined the app’s core functionality from scratch, driven by user feedback and research",
+      "Brought data to life with visualizations powered by users’ health data and our own custom metrics"
+    ],
     "images": [
       "mindletic_home.PNG",
       "mindletic_pleasant.PNG",
@@ -37,8 +60,31 @@
     "placeholder": false,
     "visual": "shop",
     "mobile": false,
-    "keyFacts": [],
-    "whatsBeenDone": [],
+    "keyFacts": [
+      {
+        "label": "works",
+        "prefix": "+",
+        "value": "15",
+        "text": "gallery items"
+      },
+      {
+        "label": "development",
+        "prefix": "<",
+        "value": "7",
+        "text": "days of development time"
+      },
+      {
+        "label": "speed",
+        "value": "99",
+        "suffix": "%",
+        "text": "website speed test"
+      }
+    ],
+    "whatsBeenDone": [
+      "Expressed the artist’s style through a portfolio website, taking it from initial design to launch",
+      "Crafted a lightning-fast, eye catching text animation that brings the page to life",
+      "Empowered the website with its own standalone content management capabilities"
+    ],
     "images": [
       "malikeli_home.png",
       "malikeli_work.png",
@@ -76,8 +122,31 @@
     "placeholder": false,
     "visual": "mobile",
     "mobile": false,
-    "keyFacts": [],
-    "whatsBeenDone": [],
+    "keyFacts": [
+      {
+        "label": "revenue",
+        "value": "15",
+        "suffix": "%",
+        "text": "increase in revenue"
+      },
+      {
+        "label": "customers",
+        "prefix": "+",
+        "value": "135",
+        "text": "added new customers"
+      },
+      {
+        "label": "Bounce rate",
+        "prefix": "-",
+        "value": "12%",
+        "text": "reduced bounce rate"
+      }
+    ],
+    "whatsBeenDone": [
+      "Transformed the website into a far more engaging, user-friendly experience",
+      "Supercharged the website’s visibility across search and AI engines",
+      "Designed and seamlessly connected a custom booking system"
+    ],
     "images": [
       "ssm_home.png",
       "ssm_first.png",

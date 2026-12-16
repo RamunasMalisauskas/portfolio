@@ -98,21 +98,13 @@ function textList(value: unknown) {
 }
 
 function splitFactNumber(raw: string) {
-  const match = raw.trim().match(/^(.*?)(\d+(?:[.,]\d+)?)(.*)$/);
+  const match = raw.trim().match(/^(.*?)(\d+(?:[.,]\d+)?[A-Za-z]*)(.*)$/);
   if (!match?.[2]) return null;
   return {
     prefix: match[1].trim(),
     value: match[2],
     suffix: match[3].trim(),
   };
-}
-
-function combineAffix(left: string, right: string) {
-  const start = left.trim();
-  const end = right.trim();
-  if (!start) return end;
-  if (!end || start === end) return start;
-  return `${start}${end}`;
 }
 
 function parseKeyFact(entry: unknown): KeyFact | null {
@@ -130,23 +122,20 @@ function parseKeyFact(entry: unknown): KeyFact | null {
   }
   if (!entry || typeof entry !== "object" || Array.isArray(entry)) return null;
   const item = entry as Record<string, unknown>;
-  const rawValue =
+  const value =
     typeof item.value === "number"
       ? String(item.value)
       : typeof item.value === "string"
         ? item.value.trim()
         : "";
-  const number = splitFactNumber(rawValue);
   const text = typeof item.text === "string" ? item.text.trim() : "";
-  if (!number || !text) return null;
-  const prefix = typeof item.prefix === "string" ? item.prefix : "";
-  const suffix = typeof item.suffix === "string" ? item.suffix : "";
+  if (!/\d/.test(value) || !text) return null;
   return {
     label: typeof item.label === "string" ? item.label.trim() : "",
-    value: number.value,
+    value,
     text,
-    prefix: combineAffix(prefix, number.prefix),
-    suffix: combineAffix(number.suffix, suffix),
+    prefix: typeof item.prefix === "string" ? item.prefix.trim() : "",
+    suffix: typeof item.suffix === "string" ? item.suffix.trim() : "",
   };
 }
 
