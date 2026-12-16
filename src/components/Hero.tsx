@@ -9,7 +9,7 @@ function Hero() {
           <span>RAMŪNAS MALIŠAUSKAS</span>
 
           <span className="eyebrow__divider">≡</span>
-          <span>FRONT-END DEVELOPER / DESIGNER</span>
+          <span>FRONT-END DESIGNER → DEVELOPER</span>
         </p>
         <h1 id="hero__title">
           I make your app feel{" "}

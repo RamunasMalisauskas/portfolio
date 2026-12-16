@@ -50,9 +50,9 @@ function Contact() {
           <span className="status-dot" /> Made with care in Lithuania
         </p>
         <nav className="footer-nav" aria-label="Site pages">
-          <a href="/about/">About</a>
-          <a href="/contact/">Contact</a>
-          <a href="/terms/">Terms</a>
+          <a href="#about/">About</a>
+          <a href="#contact/">Contact</a>
+          <a href="#terms/">Terms</a>
         </nav>
 
         <a
