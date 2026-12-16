@@ -11,7 +11,7 @@ function Hero() {
           <span className="eyebrow__divider">≡</span>
           <span>FRONT-END DESIGNER → DEVELOPER</span>
         </p>
-        <h1 id="hero__title">
+        <h1 id="hero-title">
           I make your app feel{" "}
           <span className="highlight-word">
             thoughtful<span className="highlight-word__dot">.</span>

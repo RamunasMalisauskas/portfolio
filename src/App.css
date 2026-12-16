@@ -153,7 +153,7 @@ a:hover {
   gap: clamp(48px, 8vw, 112px);
   padding-top: 48px;
   padding-bottom: 48px;
-  background-color: 'var(--page)';
+  background-color: var(--page);
   border-radius: 12px;
 }
 
@@ -288,128 +288,6 @@ a:hover {
 .project__links svg,
 .contact-links svg {
   transition: transform 160ms ease;
-}
-
-.hero-visual {
-  position: relative;
-  min-height: 372px;
-  padding: 0 18px;
-  color: #293224;
-  background: var(--accent);
-}
-.hero-visual__top,
-.hero-visual__bottom {
-  display: flex;
-  height: 42px;
-  align-items: center;
-  justify-content: space-between;
-  color: #44533a;
-  font-size: 8px;
-  font-weight: 720;
-  letter-spacing: 0.12em;
-}
-.hero-visual__canvas {
-  position: relative;
-  min-height: 288px;
-  overflow: hidden;
-  border-block: 1px solid rgb(48 61 35 / 24%);
-}
-.hero-visual__orbit {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  border: 1px solid rgb(48 61 35 / 30%);
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-.hero-visual__orbit--outer {
-  width: 245px;
-  height: 245px;
-}
-.hero-visual__orbit--inner {
-  width: 174px;
-  height: 174px;
-  border-style: dashed;
-}
-.hero-visual__sun {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: grid;
-  width: 106px;
-  height: 106px;
-  place-items: center;
-  border-radius: 50%;
-  background: #f6f0c8;
-  box-shadow: 0 8px 28px rgb(38 57 26 / 10%);
-  transform: translate(-50%, -50%);
-}
-.hero-visual__sun span {
-  font-family: var(--display);
-  font-size: 34px;
-  font-style: italic;
-  letter-spacing: -0.09em;
-}
-.hero-visual__coordinate,
-.hero-visual__orbit-note {
-  position: absolute;
-  z-index: 1;
-  color: #46543a;
-  font-size: 8px;
-  font-weight: 720;
-  letter-spacing: 0.1em;
-  line-height: 1.7;
-}
-.hero-visual__coordinate {
-  top: 24px;
-  left: 0;
-}
-.hero-visual__orbit-note {
-  right: 0;
-  bottom: 22px;
-  text-align: right;
-}
-.hero-visual__plus {
-  position: absolute;
-  z-index: 1;
-  color: #4e633d;
-  font-size: 19px;
-  font-weight: 300;
-}
-.hero-visual__plus--one {
-  top: 30px;
-  right: 20%;
-}
-.hero-visual__plus--two {
-  bottom: 38px;
-  left: 18%;
-}
-.hero-visual__line {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 318px;
-  height: 1px;
-  background: rgb(48 61 35 / 30%);
-  transform: translate(-50%, -50%) rotate(-34deg);
-}
-.hero__scroll {
-  position: absolute;
-  bottom: 30px;
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  color: var(--muted);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-decoration: none;
-}
-.hero__scroll-line {
-  width: 29px;
-  height: 1px;
-  background: var(--muted);
 }
 
 .section {
@@ -993,21 +871,6 @@ a:hover {
   font-size: 11px;
   line-height: 1;
 }
-.project__placeholder-note {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin: 15px 0 0;
-  color: var(--muted);
-  font-size: 11px;
-}
-.project__placeholder-note::before {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  content: '';
-}
 .project__links {
   display: flex;
   gap: 19px;
@@ -1038,6 +901,7 @@ a:hover {
   grid-column: 1 / -1;
   gap: 48px 64px;
   align-items: flex-start;
+  scroll-margin-bottom: 24px;
 }
 .project__details > section {
   flex: 1 1 0;
@@ -1102,10 +966,10 @@ a:hover {
 }
 .project__done-mark {
   display: block;
-  height: 88px;
+  height: 44px;
   font-family: var(--display);
   font-size: 88px;
-  line-height: 36px;
+  line-height: 0px;
 }
 .project__done li > span:last-child {
   color: var(--ink);
@@ -1361,25 +1225,6 @@ a:hover {
   .hero h1 {
     font-size: clamp(55px, 7vw, 72px);
   }
-  .hero-visual {
-    min-height: 334px;
-    padding-inline: 14px;
-  }
-  .hero-visual__canvas {
-    min-height: 250px;
-  }
-  .hero-visual__orbit--outer {
-    width: 208px;
-    height: 208px;
-  }
-  .hero-visual__orbit--inner {
-    width: 150px;
-    height: 150px;
-  }
-  .hero-visual__sun {
-    width: 88px;
-    height: 88px;
-  }
   .site-header {
     padding-inline: 32px;
   }
@@ -1433,8 +1278,7 @@ a:hover {
     padding-top: 70px;
     padding-bottom: 91px;
   }
-  .hero__copy,
-  .hero-visual {
+  .hero__copy {
     width: 100%;
     min-width: 0;
   }
@@ -1455,25 +1299,6 @@ a:hover {
   .hero__actions {
     gap: 21px;
     margin-top: 27px;
-  }
-  .hero-visual {
-    max-width: 430px;
-    min-height: 335px;
-    justify-self: center;
-  }
-  .hero-visual__canvas {
-    min-height: 251px;
-  }
-  .hero-visual__orbit--outer {
-    width: 215px;
-    height: 215px;
-  }
-  .hero-visual__orbit--inner {
-    width: 155px;
-    height: 155px;
-  }
-  .hero__scroll {
-    bottom: 31px;
   }
   .section {
     padding-top: 79px;
