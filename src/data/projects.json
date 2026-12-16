@@ -9,6 +9,8 @@
     "placeholder": false,
     "visual": "shop",
     "mobile": true,
+    "keyFacts": ["Pirmas faktas", "Antras faktas"],
+    "whatsBeenDone": ["Kas padaryta"],
     "images": [
       "mindletic_home.PNG",
       "mindletic_pleasant.PNG",

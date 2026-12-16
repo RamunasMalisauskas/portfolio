@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import projectData from "../data/projects.json";
 import ArrowUpRight from "./ArrowUpRight";
@@ -138,12 +138,25 @@ function prefersReducedMotion() {
 }
 
 function fitFrame(ratio: number): Frame {
+  const safeRatio = ratio > 0 ? ratio : 1;
+  const mobile = window.matchMedia(
+    "(hover: none) and (pointer: coarse)",
+  ).matches;
+  if (mobile) {
+    const width = window.innerWidth * 0.96;
+    const height = width / safeRatio;
+    return {
+      left: (window.innerWidth - width) / 2,
+      top: (window.innerHeight - height) / 2,
+      width,
+      height,
+    };
+  }
   const padX = Math.min(88, Math.max(68, window.innerWidth * 0.08));
   const padTop = 96;
   const padBottom = 40;
   const maxW = Math.max(window.innerWidth - padX * 2, 1);
   const maxH = Math.max(window.innerHeight - padTop - padBottom, 1);
-  const safeRatio = ratio > 0 ? ratio : 1;
   let width = maxW;
   let height = width / safeRatio;
   if (height > maxH) {
@@ -219,11 +232,17 @@ function ProjectLightbox({
 }) {
   const count = images.length;
   const reduce = prefersReducedMotion();
+  const touchNav = window.matchMedia(
+    "(hover: none) and (pointer: coarse)",
+  ).matches;
   const ratioRef = useRef(origin?.ratio ?? 3 / 2);
   const phaseRef = useRef<"from" | "open" | "closing">(reduce ? "open" : "from");
   const indexRef = useRef(startIndex);
   const onCloseRef = useRef(onClose);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const swipeRef = useRef<{ x: number; y: number } | null>(null);
+  const swipedRef = useRef(false);
   const openerRef = useRef<HTMLElement | null>(
     document.activeElement instanceof HTMLElement ? document.activeElement : null,
   );
@@ -264,6 +283,30 @@ function ProjectLightbox({
       width: origin.width,
       height: origin.height,
     });
+  }
+
+  function onPointerDown(event: ReactPointerEvent<HTMLDivElement>) {
+    if (!touchNav || event.pointerType === "mouse") return;
+    swipeRef.current = { x: event.clientX, y: event.clientY };
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      // A real pointer can be captured. The swipe still completes on pointerup.
+    }
+  }
+
+  function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
+    const start = swipeRef.current;
+    swipeRef.current = null;
+    if (!start || phaseRef.current !== "open") return;
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    const absX = Math.abs(dx);
+    const absY = Math.abs(dy);
+    if (Math.max(absX, absY) < 56) return;
+    swipedRef.current = true;
+    if (absX > absY) step(dx < 0 ? 1 : -1);
+    else requestClose();
   }
 
   function step(delta: number) {
@@ -311,7 +354,7 @@ function ProjectLightbox({
     const previousBody = document.body.style.overflow;
     html.style.overflow = "hidden";
     document.body.style.overflow = "hidden";
-    closeRef.current?.focus({ preventScroll: true });
+    (closeRef.current ?? rootRef.current)?.focus({ preventScroll: true });
     return () => {
       html.style.overflow = previousHtml;
       document.body.style.overflow = previousBody;
@@ -339,9 +382,11 @@ function ProjectLightbox({
 
   return createPortal(
     <div
+      ref={rootRef}
       id={id}
       className={[
         "lightbox",
+        touchNav ? "lightbox--touch" : "",
         origin ? "" : "lightbox--center",
         phase === "open" ? "is-open" : "",
         phase === "closing" ? "is-closing" : "",
@@ -351,12 +396,24 @@ function ProjectLightbox({
       role="dialog"
       aria-modal="true"
       aria-label="Gallery"
+      tabIndex={-1}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerUp}
+      onPointerCancel={() => {
+        swipeRef.current = null;
+      }}
     >
       <button
         type="button"
         className="lightbox__veil"
         aria-label="Close"
-        onClick={requestClose}
+        onClick={() => {
+          if (swipedRef.current) {
+            swipedRef.current = false;
+            return;
+          }
+          requestClose();
+        }}
       />
       <div
         className="lightbox__frame"
@@ -397,41 +454,45 @@ function ProjectLightbox({
           }}
         />
       </div>
-      <button
-        ref={closeRef}
-        type="button"
-        className="lightbox__control lightbox__close"
-        aria-label="Close"
-        onClick={requestClose}
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16">
-          <path
-            d="M6 6l12 12M18 6 6 18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.35"
-            strokeLinecap="round"
-          />
-        </svg>
-      </button>
-      {count > 1 && (
+      {!touchNav && (
         <>
           <button
+            ref={closeRef}
             type="button"
-            className="lightbox__control lightbox__nav lightbox__nav--prev"
-            aria-label="Previous image"
-            onClick={() => step(-1)}
+            className="lightbox__control lightbox__close"
+            aria-label="Close"
+            onClick={requestClose}
           >
-            <Chevron direction="left" />
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16">
+              <path
+                d="M6 6l12 12M18 6 6 18"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.35"
+                strokeLinecap="round"
+              />
+            </svg>
           </button>
-          <button
-            type="button"
-            className="lightbox__control lightbox__nav lightbox__nav--next"
-            aria-label="Next image"
-            onClick={() => step(1)}
-          >
-            <Chevron direction="right" />
-          </button>
+          {count > 1 && (
+            <>
+              <button
+                type="button"
+                className="lightbox__control lightbox__nav lightbox__nav--prev"
+                aria-label="Previous image"
+                onClick={() => step(-1)}
+              >
+                <Chevron direction="left" />
+              </button>
+              <button
+                type="button"
+                className="lightbox__control lightbox__nav lightbox__nav--next"
+                aria-label="Next image"
+                onClick={() => step(1)}
+              >
+                <Chevron direction="right" />
+              </button>
+            </>
+          )}
         </>
       )}
     </div>,
