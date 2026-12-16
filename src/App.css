@@ -153,7 +153,6 @@ a:hover {
   gap: clamp(48px, 8vw, 112px);
   padding-top: 48px;
   padding-bottom: 48px;
-  background-color: var(--page);
   border-radius: 12px;
 }
 
