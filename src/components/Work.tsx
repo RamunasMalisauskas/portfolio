@@ -46,12 +46,22 @@ function textList(value: string[] | string | undefined) {
   return items.map((item) => item.trim()).filter(Boolean);
 }
 
-const FACT_PREFIXES = new Set(["+", "↑", "↓"]);
-
 function splitFactNumber(raw: string) {
-  const match = raw.trim().match(/^([+↑↓])?(\d+(?:[.,]\d+)?)(%?)$/);
+  const match = raw.trim().match(/^(.*?)(\d+(?:[.,]\d+)?)(.*)$/);
   if (!match?.[2]) return null;
-  return { prefix: match[1] ?? "", value: match[2], suffix: match[3] ?? "" };
+  return {
+    prefix: match[1].trim(),
+    value: match[2],
+    suffix: match[3].trim(),
+  };
+}
+
+function combineAffix(left: string, right: string) {
+  const start = left.trim();
+  const end = right.trim();
+  if (!start) return end;
+  if (!end || start === end) return start;
+  return `${start}${end}`;
 }
 
 function parseKeyFact(entry: string | KeyFactInput): KeyFact | null {
@@ -71,16 +81,17 @@ function parseKeyFact(entry: string | KeyFactInput): KeyFact | null {
       ...number,
     };
   }
-  const value =
+  const rawValue =
     typeof entry.value === "number" ? String(entry.value) : entry.value?.trim() ?? "";
+  const number = splitFactNumber(rawValue);
   const text = entry.text?.trim() ?? "";
-  if (!/^\d+(?:[.,]\d+)?$/.test(value) || !text) return null;
+  if (!number || !text) return null;
   return {
     label: entry.label?.trim() ?? "",
-    value,
+    value: number.value,
     text,
-    prefix: entry.prefix && FACT_PREFIXES.has(entry.prefix) ? entry.prefix : "",
-    suffix: entry.suffix === "%" ? "%" : "",
+    prefix: combineAffix(entry.prefix ?? "", number.prefix),
+    suffix: combineAffix(number.suffix, entry.suffix ?? ""),
   };
 }
 

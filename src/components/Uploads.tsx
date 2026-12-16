@@ -535,7 +535,7 @@ function Uploads() {
                   updateDraft({ keyFacts: event.target.value })
                 }
                 rows={4}
-                placeholder={"Screens | +24 | Shipped on iOS and Android\nSatisfaction | 98% | From the last release"}
+                placeholder={"Versions | ↗5 | new versions released\nSessions | 1000+ | active sessions"}
               />
             </label>
             <label>

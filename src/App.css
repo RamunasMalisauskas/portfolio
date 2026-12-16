@@ -924,9 +924,10 @@ a:hover {
   list-style: none;
 }
 .project__facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 42px;
+  display: flex;
+  justify-content: space-evenly;
+  gap: 24px;
+  text-align: right;
   padding: clamp(32px, 3vw, 42px) 0;
 }
 .project__fact-label {
@@ -1331,7 +1332,9 @@ a:hover {
     gap: 28px;
   }
   .project__facts {
+    text-align: left;
     padding: 20px 0;
+    flex-direction: column;
   }
   .project--mobile .project__shots {
     gap: 8px;
