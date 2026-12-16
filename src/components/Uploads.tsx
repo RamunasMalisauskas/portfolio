@@ -12,8 +12,16 @@ type Project = {
   visual: string;
   mobile?: boolean;
   images: string[];
-  keyFacts?: string[] | string;
+  keyFacts?: Array<string | KeyFactInput> | string;
   whatsBeenDone?: string[] | string;
+};
+
+type KeyFactInput = {
+  label?: string;
+  prefix?: string;
+  value?: string | number;
+  suffix?: string;
+  text?: string;
 };
 
 type DraftImage = {
@@ -64,9 +72,17 @@ function imageSrc(file: string) {
   return `${import.meta.env.BASE_URL}${file}`;
 }
 
-function lines(value: string[] | string | undefined) {
+function lines(value: Project["keyFacts"] | Project["whatsBeenDone"]) {
   if (!value) return "";
-  return (Array.isArray(value) ? value : [value]).join("\n");
+  const items = Array.isArray(value) ? value : [value];
+  return items
+    .map((item) => {
+      if (typeof item === "string") return item;
+      const number = `${item.prefix ?? ""}${item.value ?? ""}${item.suffix ?? ""}`;
+      return [item.label, number, item.text].filter(Boolean).join(" | ");
+    })
+    .filter(Boolean)
+    .join("\n");
 }
 
 function listFromLines(value: string) {
@@ -519,7 +535,7 @@ function Uploads() {
                   updateDraft({ keyFacts: event.target.value })
                 }
                 rows={4}
-                placeholder="One fact per line"
+                placeholder={"Screens | +24 | Shipped on iOS and Android\nSatisfaction | 98% | From the last release"}
               />
             </label>
             <label>

@@ -20,8 +20,16 @@ type StoredProject = {
   visual: string;
   mobile?: boolean;
   images: string[];
-  keyFacts: string[];
+  keyFacts: KeyFact[];
   whatsBeenDone: string[];
+};
+
+type KeyFact = {
+  label: string;
+  value: string;
+  text: string;
+  prefix: string;
+  suffix: string;
 };
 
 function projectsFile(root: string) {
@@ -87,6 +95,55 @@ function textList(value: unknown) {
     .filter((item): item is string => typeof item === "string")
     .map((item) => item.trim())
     .filter(Boolean);
+}
+
+function splitFactNumber(raw: string) {
+  const match = raw.trim().match(/^([+↑↓])?(\d+(?:[.,]\d+)?)(%?)$/);
+  if (!match?.[2]) return null;
+  return { prefix: match[1] ?? "", value: match[2], suffix: match[3] ?? "" };
+}
+
+function parseKeyFact(entry: unknown): KeyFact | null {
+  if (typeof entry === "string") {
+    const parts = entry
+      .split("|")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const numberIndex = parts.findIndex((part) => splitFactNumber(part));
+    if (numberIndex === -1) return null;
+    const number = splitFactNumber(parts[numberIndex]);
+    const text = parts.slice(numberIndex + 1).join(" ");
+    if (!number || !text) return null;
+    return { label: parts.slice(0, numberIndex).join(" "), text, ...number };
+  }
+  if (!entry || typeof entry !== "object" || Array.isArray(entry)) return null;
+  const item = entry as Record<string, unknown>;
+  const value =
+    typeof item.value === "number"
+      ? String(item.value)
+      : typeof item.value === "string"
+        ? item.value.trim()
+        : "";
+  const text = typeof item.text === "string" ? item.text.trim() : "";
+  if (!/^\d+(?:[.,]\d+)?$/.test(value) || !text) return null;
+  const prefix =
+    typeof item.prefix === "string" && ["+", "↑", "↓"].includes(item.prefix)
+      ? item.prefix
+      : "";
+  return {
+    label: typeof item.label === "string" ? item.label.trim() : "",
+    value,
+    text,
+    prefix,
+    suffix: item.suffix === "%" ? "%" : "",
+  };
+}
+
+function keyFactList(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item) => parseKeyFact(item))
+    .filter((item): item is KeyFact => item !== null);
 }
 
 function isSafeImageName(name: string) {
@@ -169,7 +226,7 @@ function normalizeProject(value: unknown, directory: string): StoredProject {
     visual,
     mobile: project.mobile === true,
     images,
-    keyFacts: textList(project.keyFacts),
+    keyFacts: keyFactList(project.keyFacts),
     whatsBeenDone: textList(project.whatsBeenDone),
   };
 }
@@ -194,7 +251,19 @@ function stringifyProjects(projects: StoredProject[]) {
       `    "mobile": ${project.mobile === true}`,
     ];
     if (project.keyFacts.length > 0) {
-      fields.push(`    "keyFacts": ${JSON.stringify(project.keyFacts)}`);
+      const facts = project.keyFacts
+        .map((fact) => {
+          const lines = [
+            `        "label": ${JSON.stringify(fact.label)}`,
+            fact.prefix ? `        "prefix": ${JSON.stringify(fact.prefix)}` : "",
+            `        "value": ${JSON.stringify(fact.value)}`,
+            fact.suffix ? `        "suffix": ${JSON.stringify(fact.suffix)}` : "",
+            `        "text": ${JSON.stringify(fact.text)}`,
+          ].filter(Boolean);
+          return `      {\n${lines.join(",\n")}\n      }`;
+        })
+        .join(",\n");
+      fields.push(`    "keyFacts": [\n${facts}\n    ]`);
     }
     if (project.whatsBeenDone.length > 0) {
       fields.push(

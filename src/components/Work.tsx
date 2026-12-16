@@ -14,8 +14,24 @@ type Project = {
   visual: string;
   mobile?: boolean;
   images: string[];
-  keyFacts?: string[] | string;
+  keyFacts?: Array<string | KeyFactInput> | string;
   whatsBeenDone?: string[] | string;
+};
+
+type KeyFactInput = {
+  label?: string;
+  value?: string | number;
+  text?: string;
+  prefix?: string;
+  suffix?: string;
+};
+
+type KeyFact = {
+  label: string;
+  value: string;
+  text: string;
+  prefix: string;
+  suffix: string;
 };
 
 const projects: Project[] = projectData;
@@ -28,6 +44,52 @@ function textList(value: string[] | string | undefined) {
   if (!value) return [];
   const items = Array.isArray(value) ? value : [value];
   return items.map((item) => item.trim()).filter(Boolean);
+}
+
+const FACT_PREFIXES = new Set(["+", "↑", "↓"]);
+
+function splitFactNumber(raw: string) {
+  const match = raw.trim().match(/^([+↑↓])?(\d+(?:[.,]\d+)?)(%?)$/);
+  if (!match?.[2]) return null;
+  return { prefix: match[1] ?? "", value: match[2], suffix: match[3] ?? "" };
+}
+
+function parseKeyFact(entry: string | KeyFactInput): KeyFact | null {
+  if (typeof entry === "string") {
+    const parts = entry
+      .split("|")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    const numberIndex = parts.findIndex((part) => splitFactNumber(part));
+    if (numberIndex === -1) return null;
+    const number = splitFactNumber(parts[numberIndex]);
+    const text = parts.slice(numberIndex + 1).join(" ");
+    if (!number || !text) return null;
+    return {
+      label: parts.slice(0, numberIndex).join(" "),
+      text,
+      ...number,
+    };
+  }
+  const value =
+    typeof entry.value === "number" ? String(entry.value) : entry.value?.trim() ?? "";
+  const text = entry.text?.trim() ?? "";
+  if (!/^\d+(?:[.,]\d+)?$/.test(value) || !text) return null;
+  return {
+    label: entry.label?.trim() ?? "",
+    value,
+    text,
+    prefix: entry.prefix && FACT_PREFIXES.has(entry.prefix) ? entry.prefix : "",
+    suffix: entry.suffix === "%" ? "%" : "",
+  };
+}
+
+function keyFactList(value: Project["keyFacts"]) {
+  if (!value) return [];
+  const items = Array.isArray(value) ? value : [value];
+  return items
+    .map((item) => parseKeyFact(item))
+    .filter((item): item is KeyFact => item !== null);
 }
 
 function carouselId(title: string) {
@@ -532,7 +594,7 @@ function Work() {
       <div className="project-grid">
         {projects.map((project, index) => {
           const images = project.images;
-          const keyFacts = textList(project.keyFacts);
+          const keyFacts = keyFactList(project.keyFacts);
           const whatsBeenDone = textList(project.whatsBeenDone);
           const hasDetails = keyFacts.length > 0 || whatsBeenDone.length > 0;
           const detailsOpen = Boolean(openDetails[project.title]);
@@ -601,7 +663,7 @@ function Work() {
                       });
                     }}
                   >
-                    Preview <ArrowUpRight />
+                    Gallery <ArrowUpRight />
                   </a>
                   {project.liveUrl && (
                     <a href={project.liveUrl} target="_blank" rel="noreferrer">
@@ -619,48 +681,72 @@ function Work() {
                   )}
                 </div>
                 {hasDetails && (
-                  <>
-                    <button
-                      type="button"
-                      className="project__more"
-                      aria-expanded={detailsOpen}
-                      aria-controls={detailsId}
-                      onClick={() =>
-                        setOpenDetails((current) => ({
-                          ...current,
-                          [project.title]: !current[project.title],
-                        }))
-                      }
-                    >
-                      {detailsOpen ? "Hide details" : "More details"}
-                    </button>
-                    {detailsOpen && (
-                      <div className="project__details" id={detailsId}>
+                  <button
+                    type="button"
+                    className="project__more"
+                    aria-expanded={detailsOpen}
+                    aria-controls={detailsId}
+                    onClick={() =>
+                      setOpenDetails((current) => ({
+                        ...current,
+                        [project.title]: !current[project.title],
+                      }))
+                    }
+                  >
+                    {detailsOpen ? "Hide details ↑" : "More details ↓"}
+                  </button>
+                )}
+              </div>
+              {hasDetails && detailsOpen && (
+                <div className="project__details" id={detailsId}>
                         {keyFacts.length > 0 && (
                           <section>
-                            <h3>Key facts</h3>
-                            <ul>
+                            <h2>Key facts</h2>
+                            <ul className="project__facts">
                               {keyFacts.map((fact, factIndex) => (
-                                <li key={`${factIndex}-${fact}`}>{fact}</li>
+                                <li key={`${factIndex}-${fact.value}-${fact.text}`}>
+                                  {fact.label && (
+                                    <p className="project__fact-label">{fact.label}</p>
+                                  )}
+                                  <p className="project__fact-value">
+                                    {fact.prefix && (
+                                      <span className="project__fact-mark">
+                                        {fact.prefix}
+                                      </span>
+                                    )}
+                                    {fact.value}
+                                    {fact.suffix && (
+                                      <span className="project__fact-mark">
+                                        {fact.suffix}
+                                      </span>
+                                    )}
+                                  </p>
+                                  <p className="project__fact-text">{fact.text}</p>
+                                </li>
                               ))}
                             </ul>
                           </section>
                         )}
                         {whatsBeenDone.length > 0 && (
                           <section>
-                            <h3>What's been done</h3>
-                            <ul>
+                            <h2>What's been done</h2>
+                            <ul className="project__done">
                               {whatsBeenDone.map((item, itemIndex) => (
-                                <li key={`${itemIndex}-${item}`}>{item}</li>
+                                <li key={`${itemIndex}-${item}`}>
+                                  <span
+                                    className="project__done-mark highlight-word"
+                                    aria-hidden="true"
+                                  >
+                                    <span className="highlight-word__dot">.</span>
+                                  </span>
+                                  <span>{item}</span>
+                                </li>
                               ))}
                             </ul>
                           </section>
                         )}
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
+                </div>
+              )}
             </article>
           );
         })}
