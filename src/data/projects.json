@@ -9,8 +9,8 @@
     "placeholder": false,
     "visual": "shop",
     "mobile": true,
-    "keyFacts": ["Pirmas faktas", "Antras faktas"],
-    "whatsBeenDone": ["Kas padaryta"],
+    "keyFacts": [],
+    "whatsBeenDone": [],
     "images": [
       "mindletic_home.PNG",
       "mindletic_pleasant.PNG",
@@ -37,6 +37,8 @@
     "placeholder": false,
     "visual": "shop",
     "mobile": false,
+    "keyFacts": [],
+    "whatsBeenDone": [],
     "images": [
       "malikeli_home.png",
       "malikeli_work.png",
@@ -55,6 +57,8 @@
     "placeholder": false,
     "visual": "signal",
     "mobile": false,
+    "keyFacts": [],
+    "whatsBeenDone": [],
     "images": [
       "mindletic_dashboard_home.png",
       "mindletic_dashboard_3.png",
@@ -72,6 +76,8 @@
     "placeholder": false,
     "visual": "mobile",
     "mobile": false,
+    "keyFacts": [],
+    "whatsBeenDone": [],
     "images": [
       "ssm_home.png",
       "ssm_first.png",
