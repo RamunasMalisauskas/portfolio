@@ -20,26 +20,30 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function visibleViewport() {
+  const viewport = window.visualViewport;
+  return {
+    left: viewport?.offsetLeft ?? 0,
+    top: viewport?.offsetTop ?? 0,
+    width: viewport?.width ?? window.innerWidth,
+    height: viewport?.height ?? window.innerHeight,
+  };
+}
+
 function fitFrame(ratio: number): Frame {
   const safeRatio = ratio > 0 ? ratio : 1;
+  const view = visibleViewport();
   const mobile = window.matchMedia(
     "(hover: none) and (pointer: coarse)",
   ).matches;
-  if (mobile) {
-    const width = window.innerWidth * 0.96;
-    const height = width / safeRatio;
-    return {
-      left: (window.innerWidth - width) / 2,
-      top: (window.innerHeight - height) / 2,
-      width,
-      height,
-    };
-  }
-  const padX = Math.min(88, Math.max(68, window.innerWidth * 0.08));
-  const padTop = 96;
-  const padBottom = 40;
-  const maxW = Math.max(window.innerWidth - padX * 2, 1);
-  const maxH = Math.max(window.innerHeight - padTop - padBottom, 1);
+  const inset = mobile ? 12 : 0;
+  const padX = mobile
+    ? inset
+    : Math.min(88, Math.max(68, view.width * 0.08));
+  const padTop = mobile ? inset : 96;
+  const padBottom = mobile ? inset : 40;
+  const maxW = Math.max(view.width - padX * 2, 1);
+  const maxH = Math.max(view.height - padTop - padBottom, 1);
   let width = maxW;
   let height = width / safeRatio;
   if (height > maxH) {
@@ -47,8 +51,8 @@ function fitFrame(ratio: number): Frame {
     width = height * safeRatio;
   }
   return {
-    left: (window.innerWidth - width) / 2,
-    top: padTop + (maxH - height) / 2,
+    left: view.left + (view.width - width) / 2,
+    top: view.top + padTop + (maxH - height) / 2,
     width,
     height,
   };
@@ -209,7 +213,13 @@ function ProjectLightbox({
       setFrame(fitFrame(ratioRef.current));
     }
     window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("scroll", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("scroll", onResize);
+    };
   }, [phase]);
 
   useEffect(() => {

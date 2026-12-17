@@ -47,7 +47,11 @@
       "mindletic_selection.PNG",
       "mindletic_sound.PNG",
       "mindletic_streak.PNG",
-      "mindletic_timeline.PNG"
+      "mindletic_timeline.PNG",
+      "mindletic_dashboard_home.png",
+      "mindletic_dashboard_3.png",
+      "mindletic_dashboard_home_2.png",
+      "mindletic_dashboard_involvement.png"
     ]
   },
   {
@@ -91,25 +95,6 @@
       "malikeli_work_2.png",
       "malikeli_work_3.png",
       "malikeli_contacts.png"
-    ]
-  },
-  {
-    "title": "Mindletic Dashboard",
-    "kind": "Website dashboard",
-    "description": "Updated and improved the design and functionality of the dashboard to enhance the user experience and improve the overall performance of the app.",
-    "stack": ["React", "JavaScript", "Tailwind CSS", "Data Visualization"],
-    "liveUrl": "https://partners.mindletic.com/dashboard",
-    "sourceUrl": "",
-    "placeholder": false,
-    "visual": "signal",
-    "mobile": false,
-    "keyFacts": [],
-    "whatsBeenDone": [],
-    "images": [
-      "mindletic_dashboard_home.png",
-      "mindletic_dashboard_3.png",
-      "mindletic_dashboard_home_2.png",
-      "mindletic_dashboard_involvement.png"
     ]
   },
   {
