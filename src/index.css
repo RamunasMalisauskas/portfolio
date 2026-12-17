@@ -51,12 +51,12 @@
 
 html {
   min-width: 320px;
-  overflow-x: clip;
   scroll-padding-top: 24px;
 }
 #root {
   position: relative;
   z-index: 1;
+  overflow-x: clip;
 }
 .dot-wave {
   position: absolute;

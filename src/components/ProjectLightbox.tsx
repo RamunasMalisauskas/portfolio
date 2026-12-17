@@ -223,15 +223,15 @@ function ProjectLightbox({
   }, [phase]);
 
   useEffect(() => {
-    const html = document.documentElement;
-    const previousHtml = html.style.overflow;
-    const previousBody = document.body.style.overflow;
-    html.style.overflow = "hidden";
-    document.body.style.overflow = "hidden";
+    const blockScroll = (event: Event) => {
+      event.preventDefault();
+    };
+    document.addEventListener("wheel", blockScroll, { passive: false });
+    document.addEventListener("touchmove", blockScroll, { passive: false });
     (closeRef.current ?? rootRef.current)?.focus({ preventScroll: true });
     return () => {
-      html.style.overflow = previousHtml;
-      document.body.style.overflow = previousBody;
+      document.removeEventListener("wheel", blockScroll);
+      document.removeEventListener("touchmove", blockScroll);
       openerRef.current?.focus({ preventScroll: true });
     };
   }, []);

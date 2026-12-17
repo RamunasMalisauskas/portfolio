@@ -371,6 +371,16 @@ a:hover {
   position: fixed;
   z-index: 40;
   inset: 0;
+  background-color: rgb(28 24 18 / 0%);
+  backdrop-filter: blur(28px) saturate(1.35);
+  -webkit-backdrop-filter: blur(28px) saturate(1.35);
+  transition: background-color 1.25s cubic-bezier(0.37, 0.01, 0.12, 1);
+}
+.lightbox.is-open {
+  background-color: rgb(28 24 18 / 28%);
+}
+.lightbox.is-closing {
+  background-color: rgb(28 24 18 / 0%);
 }
 .lightbox--touch {
   touch-action: none;
@@ -386,24 +396,8 @@ a:hover {
   border: 0;
   appearance: none;
   -webkit-appearance: none;
-  background: rgb(28 24 18 / 0%);
-  backdrop-filter: blur(0px) saturate(1);
-  -webkit-backdrop-filter: blur(0px) saturate(1);
+  background: transparent;
   cursor: pointer;
-  transition:
-    background-color 1.25s cubic-bezier(0.37, 0.01, 0.12, 1),
-    backdrop-filter 1.25s cubic-bezier(0.37, 0.01, 0.12, 1),
-    -webkit-backdrop-filter 1.25s cubic-bezier(0.37, 0.01, 0.12, 1);
-}
-.lightbox.is-open .lightbox__veil {
-  background: rgb(28 24 18 / 28%);
-  backdrop-filter: blur(28px) saturate(1.35);
-  -webkit-backdrop-filter: blur(28px) saturate(1.35);
-}
-.lightbox.is-closing .lightbox__veil {
-  background: rgb(28 24 18 / 0%);
-  backdrop-filter: blur(0px) saturate(1);
-  -webkit-backdrop-filter: blur(0px) saturate(1);
 }
 .lightbox__frame {
   position: fixed;
